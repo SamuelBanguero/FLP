@@ -7,10 +7,16 @@
 ;; (lambda (n) n))
 
 (define clausula
-  (lambda vars (list 'clausula vars)))
+  (lambda (vars)
+    (cond
+      [(null? (cdr vars)) (list (car vars))]
+      [else (cons (car vars)(cons 'or (clausula (cdr vars))))])))
 
 (define clausulas
-  (lambda cls (cons 'clausulas cls)))
+  (lambda (cls)
+    (cond
+      [(null? (cdr cls)) (list (car cls))]
+      [else (cons (car cls)(cons 'and (clausulas (cdr cls))))])))
 
 (define FNC
   (lambda (numvars clausulas)
@@ -49,3 +55,6 @@
 
 
 ;;PARSE
+
+;; CONSTRUCTORES DE NUEVO
+
