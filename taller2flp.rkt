@@ -2,10 +2,6 @@
 
 ;;PUNTO 1,1
 ;;GRAMATICA BASADA EN LISTAS
-
-;;(define varbool
-;; (lambda (n) n))
-
 (define clausula
   (lambda (vars)
     (cond
@@ -19,8 +15,8 @@
       [else (cons (car cls)(cons 'and (clausulas (cdr cls))))])))
 
 (define FNC
-  (lambda (numvars clausulas)
-    (list 'FNC numvars clausulas)))
+  (lambda (numvars cls)
+    (list 'FNC numvars cls)))
 
 
 ;;EXTRACTORES
@@ -32,29 +28,56 @@
   (lambda (fnc)
     (car(cddr fnc))))
 
-(define clausulas->clausula
+(define clausulas->primera-clausula
   (lambda (clausulas)
-    (cdr clausulas)))
+    (car clausulas)))
+
+(define clausulas->resto-clausulas
+  (lambda (cls)
+    (cddr cls)))
 
 (define clausula->varbools
-  (lambda (clausula)
-    (car(cdr clausula))))
+  (lambda (cl)
+    (cond
+      [(null? cl) empty]
+      [(equal? (car cl) 'or) (clausula->varbools (cdr cl))]
+      [else (cons (car cl)(clausula->varbools (cdr cl)))])))
 
 ;;PREDICADOS
-(define fnc?
-  (lambda(fnc)
-      (equal? (car fnc)'FNC)))
-
 (define clausula?
-  (lambda (clausula)
-    (eqv? (car clausula) 'clausula)))
+  (lambda (cl)
+    (cond
+      [(null? cl) #f]
+      [(and (null? (cdr cl)) (number? (car cl))) #t]
+      [(and (number? (car cl)) (equal? (cadr cl) 'or)) (clausula? (cddr cl))]
+      [else #f])))
 
 (define clausulas?
-  (lambda (clausulas)
-    (eqv? (car clausulas) 'clausulas)))
+  (lambda (cls)
+    (cond
+      [(null? cls) #f]
+      [(and (clausula? (car cls))(null? (cdr cls))) #t]
+      [(and (clausula? (car cls)) (equal? (cadr cls) 'and)) (clausulas? (cddr cls))]
+      [else #f])))
+
+(define fnc?
+  (lambda(fnc)
+    (and (equal? (car fnc)'FNC) (clausulas? (caddr fnc)))))
+
+;;DATATYPE
+(define-datatype clausula clausula?
+  (un-varbool (var number?))
+  (or (var number?)(resto number?)))
+
+(define-datatype clausulas clausulas?
+  (una-clausula (cl clausula?))
+  (and (cl clusula?)(resto clausulas?)))
+
+(define-datatype fnc fnc?
+  (fcn-exp (numvars number?) (clausulas (listof clausulas?))))
 
 
 ;;PARSE
 
-;; CONSTRUCTORES DE NUEVO
 
+;;EVALUARSAT
