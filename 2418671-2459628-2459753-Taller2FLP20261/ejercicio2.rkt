@@ -1,10 +1,12 @@
 #lang eopl
+(require "ejercicio1.rkt")
 ;***************************************************
 ;; Taller 2
 ;; Docentes: Robinson Duque 
 ;; Estudiante 1: Samuel Banguero Ortega - 2418671-3743
 ;; Estudiante 2: Sebastian Rubio Piedrahita - 2459628-3743 
 ;; Estudiante 3: Camilo Riscanevo - 2459753-3743
+
 ;;PARSE
 
 ; <number> empty
@@ -39,3 +41,6 @@
 
 (define UNPARSEBNF (lambda (lst)
   (list 'FNC (fnc->numvars lst) (unparse-clausulas (fnc->clausulas lst)))))
+
+
+(provide PARSEBNF UNPARSEBNF)

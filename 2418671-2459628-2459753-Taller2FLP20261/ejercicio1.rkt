@@ -25,9 +25,9 @@
 ; ;<numvars> ::= <int>
 ;;
 ;;EJEMPLO DE INSTANCIA
-;; C = (x ∨ ¬y ∨ z) ∧ (¬x ∨ y) ∧ (z)
+;; C = (x ∨ ¬y ∨ z) ∧ (¬x ∨ y) ∧ (x)
 ;;   x=1, y=2, z=3
-;;  (FNC 3 ((1 or -2 or 3) and (-1 or 2) and (3)))
+;;  (FNC 3 ((1 or -2 or 3) and (-1 or 2) and (1)))
 
 
 ;;***************************************************
@@ -303,3 +303,19 @@
 ;; (fnc? dt-instancia3)                        => #t
 ;; (clausula? (or-var 1 (un-var -2)))          => #t
 
+
+
+(provide constructor-clausula
+         constructor-clausulas
+         constructor-FNC
+         fnc->numvars
+         fnc->clausulas
+         clausula->varbools
+         is-clausula?
+         is-clausulas?
+         is-fnc?
+         clausulas->primera-clausula
+         clausulas->resto-clausulas
+         instancia1
+         instancia2
+         instancia3)
