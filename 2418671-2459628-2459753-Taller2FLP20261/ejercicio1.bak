@@ -1,0 +1,88 @@
+#lang eopl
+
+;***************************************************
+;; Taller 1
+;; Docentes: Robinson Duque 
+;; Estudiante 1: Samuel Banguero Ortega - 2418671-3743
+;; Estudiante 2: Sebastian Rubio Piedrahita - 2459628-3743 
+;; Estudiante 3: Camilo Riscanevo - 2459753-3743
+
+;;PUNTO 1.1
+;;GRAMATICA BASADA EN LISTAS
+(define constructor-clausula
+  (lambda (vars)
+    (cond
+      [(null? (cdr vars)) (list (car vars))]
+      [else (cons (car vars)(cons 'or (constructor-clausula (cdr vars))))])))
+
+(define constructor-clausulas
+  (lambda (cls)
+    (cond
+      [(null? (cdr cls)) (list (car cls))]
+      [else (cons (car cls)(cons 'and (constructor-clausulas (cdr cls))))])))
+
+(define constructor-FNC
+  (lambda (numvars cls)
+    (cond
+      [(is-clausulas? cls) (list 'FNC numvars cls)])))
+    
+
+
+;;EXTRACTORES
+(define fnc->numvars
+  (lambda (fnc)
+    (car(cdr fnc))))
+
+(define fnc->clausulas
+  (lambda (fnc)
+    (car(cddr fnc))))
+
+(define clausulas->primera-clausula
+  (lambda (clausulas)
+    (car clausulas)))
+
+(define clausulas->resto-clausulas
+  (lambda (cls)
+    (cddr cls)))
+
+(define clausula->varbools
+  (lambda (cl)
+    (cond
+      [(null? cl) empty]
+      [(equal? (car cl) 'or) (clausula->varbools (cdr cl))]
+      [else (cons (car cl)(clausula->varbools (cdr cl)))])))
+
+;;PREDICADOS
+(define is-clausula?
+  (lambda (cl)
+    (cond
+      [(null? cl) #f]
+      [(and (null? (cdr cl)) (number? (car cl))) #t]
+      [(and (number? (car cl)) (equal? (cadr cl) 'or)) (is-clausula? (cddr cl))]
+      [else #f])))
+
+(define is-clausulas?
+  (lambda (cls)
+    (cond
+      [(null? cls) #f]
+      [(and (is-clausula? (car cls))(null? (cdr cls))) #t]
+      [(and (is-clausula? (car cls)) (equal? (cadr cls) 'and)) (is-clausulas? (cddr cls))]
+      [else #f])))
+
+(define is-fnc?
+  (lambda(fnc)
+    (and (equal? (car fnc)'FNC) (is-clausulas? (caddr fnc)))))
+
+;;DATATYPE
+; <clausula> := <numero>
+;             := <numero> or <clausula>
+(define-datatype clausula clausula?
+  (un-varbool (var is-clausula?))
+  (or-var (var number?)(resto clausula?)))
+
+(define-datatype clausulas clausulas?
+  (una-clausula (cl clausula?))
+  (and-var (cl clausula?)(resto clausulas?)))
+
+(define-datatype fnc fnc?
+  (fcn-exp (numvars number?) (clausulas ( clausulas?))))
